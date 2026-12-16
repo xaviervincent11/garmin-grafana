@@ -425,6 +425,17 @@ class GarminBulkExport:
         """Mimics the Garmin API's get_hydration_data endpoint"""
         return self.hydration_stats.get(date_str, {})
 
+    def get_activity_hr_in_timezones(self, activity_id) -> list:
+        """Mimics the Garmin API's get_activity_hr_in_timezones endpoint.
+
+        The export has no per-zone boundaries; the activity summary still carries hrTimeInZone_1..5.
+        """
+        return []
+
+    def get_activity_exercise_sets(self, activity_id) -> dict:
+        """Mimics the Garmin API's get_activity_exercise_sets endpoint: the export has no strength sets."""
+        return {}
+
     def get_activities_by_date(self, start_date_str, end_date_str):
         """Mimics the Garmin API's get_activities_by_date endpoint"""
         start_dt = datetime.strptime(start_date_str, "%Y-%m-%d")
