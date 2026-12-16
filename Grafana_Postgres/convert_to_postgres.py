@@ -17,7 +17,10 @@ import re
 import sys
 from pathlib import Path
 
-DATASOURCE = {"type": "grafana-postgresql-datasource", "uid": "${DS_GARMIN_STATS_PG}"}
+# Panels of a dashboard with a data source picker refer to the picker; the others to the provisioned
+# data source (uid in Grafana_Postgres/datasource/postgres.yaml), as an unresolved ${DS_...} breaks them.
+PICKED_DATASOURCE = {"type": "grafana-postgresql-datasource", "uid": "${DS_GARMIN_STATS_PG}"}
+PROVISIONED_DATASOURCE = {"type": "grafana-postgresql-datasource", "uid": "garmin_postgres"}
 
 AGGREGATES = {
     "mean": 'avg({})', "sum": 'sum({})', "max": 'max({})', "min": 'min({})', "count": 'count({})',
@@ -226,6 +229,9 @@ def referenced_tables(dashboard):
 def convert(dashboard):
     out = copy.deepcopy(dashboard)
     missing = []
+    has_picker = any(v.get("type") == "datasource" and v.get("query") == "influxdb"
+                     for v in out.get("templating", {}).get("list", []))
+    DATASOURCE = PICKED_DATASOURCE if has_picker else PROVISIONED_DATASOURCE
     for inp in out.get("__inputs", []):
         if inp.get("pluginId") == "influxdb":
             inp.update({"name": "DS_GARMIN_STATS_PG", "label": "Garmin Stats (PostgreSQL)",
