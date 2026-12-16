@@ -29,7 +29,10 @@ import logging
 import json
 import re
 import socket
-from . import garmin_fetch
+try:
+    from . import garmin_fetch
+except ImportError:  # run as a script, e.g. python /app/garmin_grafana/garmin_bulk_importer.py
+    import garmin_fetch
 
 # The FIT file index contains a list of all activites and
 # their date, filename, and activity type. This index makes lookups
@@ -513,7 +516,7 @@ class GarminBulkExport:
         return zip_buffer.getvalue()
 
 
-if __name__ == "__main__":
+def main():
     parser = argparse.ArgumentParser(
         prog="Garmin Bulk Import", description="Imports data from a Garmin bulk export"
     )
@@ -526,8 +529,8 @@ if __name__ == "__main__":
     parser.add_argument("--start_date", help="Optional start date (YYYY-MM-DD).")
     parser.add_argument(
         "--end_date",
-        help="End date (YYYY-MM-DD)",
-        default=datetime.today().strftime("%Y-%m-%d"),
+        help="End date (YYYY-MM-DD), defaults to MANUAL_END_DATE or today",
+        default=os.getenv("MANUAL_END_DATE") or datetime.today().strftime("%Y-%m-%d"),
     )
     parser.add_argument(
         "--ignore_errors",
@@ -564,3 +567,7 @@ if __name__ == "__main__":
     logging.info(
         f"Bulk update success : Fetched all available health metrics for date range {args.start_date} to {args.end_date}"
     )
+
+
+if __name__ == "__main__":
+    main()

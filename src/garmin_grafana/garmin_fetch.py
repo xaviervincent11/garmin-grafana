@@ -2007,7 +2007,8 @@ def fetch_write_bulk(start_date_str, end_date_str):
                     raise err
 
 
-if __name__ == "__main__":
+def main():
+    global garmin_obj
     garmin_obj = garmin_login()
 
     # %%
@@ -2060,3 +2061,7 @@ if __name__ == "__main__":
                 logging.info(f"No new data found : Current watch and influxdb sync time is {last_watch_sync_time_UTC} UTC")
             logging.info(f"waiting for {UPDATE_INTERVAL_SECONDS} seconds before next automatic update calls")
             time.sleep(UPDATE_INTERVAL_SECONDS)
+
+
+if __name__ == "__main__":
+    main()

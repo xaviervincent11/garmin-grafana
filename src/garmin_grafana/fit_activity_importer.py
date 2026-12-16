@@ -1,4 +1,7 @@
-from . import garmin_fetch
+try:
+    from . import garmin_fetch
+except ImportError:  # run as a script, e.g. python /app/garmin_grafana/garmin_bulk_importer.py
+    import garmin_fetch
 
 import argparse
 import json
@@ -141,7 +144,7 @@ class MockGarminObject:
         return zip_buffer.read()
 
 
-if __name__ == "__main__":
+def main():
     parser = argparse.ArgumentParser(
         prog="Garmin Activity FIT File Importer",
         description="Imports activity summary from a local .fit file",
@@ -184,3 +187,7 @@ if __name__ == "__main__":
     else:
         garmin_fetch.write_points_to_influxdb([start_point, end_point])
         garmin_fetch.write_points_to_influxdb(gps_points)
+
+
+if __name__ == "__main__":
+    main()
